@@ -2,25 +2,41 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\Store;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 
 class StoreSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        $users = User::where('role', 'seller')->get();
+        $storeProfiles = [
+            'seller@example.com' => [
+                'name' => 'Arkana Tech Official',
+                'slug' => 'arkana-tech-official',
+                'description' => 'Pusat gadget, periferal gaming, dan perangkat elektronik bergaransi resmi dengan pengiriman cepat.',
+                'city' => 'Bandung',
+                'phone' => '081234567890',
+                'is_active' => true,
+            ],
+            'fashion@example.com' => [
+                'name' => 'Nusantara Style & Sport',
+                'slug' => 'nusantara-style-sport',
+                'description' => 'Koleksi fashion modern, kacamata premium, sepatu anak, serta perlengkapan olahraga pilihan.',
+                'city' => 'Surabaya',
+                'phone' => '081298765432',
+                'is_active' => true,
+            ],
+        ];
 
-        foreach ($users as $user) {
-            Store::factory()->create([
-                'name' => $user->name . ' Store',
-                'user_id' => $user->id,
-            ]);
+        foreach ($storeProfiles as $email => $profile) {
+            $seller = User::where('email', $email)->first();
+            if ($seller) {
+                $store = Store::firstOrNew(['slug' => $profile['slug']]);
+                $store->fill($profile);
+                $store->user_id = $seller->id;
+                $store->save();
+            }
         }
     }
 }

@@ -2,40 +2,63 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        DB::table('users')->truncate();
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-        DB::table('users')->insert([
+        $users = [
             [
-                'name' => 'Admin User',
+                'name' => 'Admin Arkana',
                 'email' => 'admin@example.com',
+                'phone' => '081100001111',
+                'address' => 'Jl. Sudirman Kav. 52, SCBD',
+                'city' => 'Jakarta Selatan',
+                'postal_code' => '12190',
                 'password' => Hash::make('password'),
                 'role' => 'admin',
+                'is_active' => true,
             ],
             [
-                'name' => 'Seller User',
+                'name' => 'Arkana Tech Seller',
                 'email' => 'seller@example.com',
+                'phone' => '081234567890',
+                'address' => 'Jl. Braga No. 88',
+                'city' => 'Bandung',
+                'postal_code' => '40111',
                 'password' => Hash::make('password'),
                 'role' => 'seller',
+                'is_active' => true,
             ],
             [
-                'name' => 'Buyer User',
+                'name' => 'Nusantara Style Seller',
+                'email' => 'fashion@example.com',
+                'phone' => '081298765432',
+                'address' => 'Jl. Tunjungan No. 45',
+                'city' => 'Surabaya',
+                'postal_code' => '60275',
+                'password' => Hash::make('password'),
+                'role' => 'seller',
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Budi Santoso',
                 'email' => 'buyer@example.com',
+                'phone' => '085611223344',
+                'address' => 'Jl. Kemang Raya No. 21, Bangka',
+                'city' => 'Jakarta Selatan',
+                'postal_code' => '12730',
                 'password' => Hash::make('password'),
                 'role' => 'buyer',
+                'is_active' => true,
             ],
-        ]);
+        ];
+
+        foreach ($users as $data) {
+            User::updateOrCreate(['email' => $data['email']], $data);
+        }
     }
 }

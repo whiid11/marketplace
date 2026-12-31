@@ -14,7 +14,16 @@ class Review extends Model
         'product_id',
         'rating',
         'comment',
+        'is_verified_purchase',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'rating' => 'integer',
+            'is_verified_purchase' => 'boolean',
+        ];
+    }
 
     public function user()
     {

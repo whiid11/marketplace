@@ -3,7 +3,13 @@
 namespace App\Providers;
 
 use App\Models\Order;
+use App\Models\Product;
+use App\Models\Review;
+use App\Models\Store;
 use App\Policies\OrderPolicy;
+use App\Policies\ProductPolicy;
+use App\Policies\ReviewPolicy;
+use App\Policies\StorePolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 
 class AuthServiceProvider extends ServiceProvider
@@ -15,6 +21,9 @@ class AuthServiceProvider extends ServiceProvider
      */
     protected $policies = [
         Order::class => OrderPolicy::class,
+        Store::class => StorePolicy::class,
+        Product::class => ProductPolicy::class,
+        Review::class => ReviewPolicy::class,
     ];
 
     /**
@@ -23,7 +32,5 @@ class AuthServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registerPolicies();
-
-        //
     }
 }

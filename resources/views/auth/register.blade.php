@@ -1,52 +1,58 @@
-<x-guest-layout>
-    <div class="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-indigo-200 via-purple-200 to-pink-200 px-6 py-8">
+<x-guest-layout title="Daftar Akun">
+    <div class="min-h-screen flex flex-col justify-center items-center px-4 py-12 bg-gradient-to-br from-primary-800 via-primary to-secondary">
         <div class="w-full max-w-md">
             <div class="text-center mb-8">
-                <a href="/" class="inline-flex items-center text-2xl font-semibold">
-                    <span class="text-4xl font-extrabold tracking-tight text-white" style="text-shadow: 1px 1px 3px rgba(0,0,0,0.2);">Arkana Marketplace</span>
+                <a href="{{ route('welcome') }}" class="inline-flex items-center gap-2.5 text-white">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent font-extrabold text-xl shadow">A</span>
+                    <span class="text-2xl font-extrabold tracking-tight">Arkana<span class="text-teal-300 font-semibold">Marketplace</span></span>
                 </a>
             </div>
-            <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-2xl p-10 border border-gray-200/50">
-                <h1 class="text-3xl font-bold text-gray-800 mb-2 text-center">
-                    Create an Account
-                </h1>
-                <p class="text-sm text-gray-600 mb-8 text-center">
-                    Join us! Please fill out the form to register.
-                </p>
-                <form class="space-y-6" method="POST" action="{{ route('register') }}">
+
+            <div class="bg-white rounded-2xl shadow-2xl p-8 border border-slate-100">
+                <h1 class="text-2xl font-extrabold text-slate-900 text-center">Buat Akun Baru</h1>
+                <p class="text-sm text-slate-500 text-center mt-1 mb-6">Bergabung sebagai Pembeli atau Penjual di Arkana</p>
+
+                <form method="POST" action="{{ route('register') }}" class="space-y-4">
                     @csrf
+
                     <div>
-                        <label for="name" class="block mb-2 text-sm font-semibold text-gray-700">Full Name</label>
-                        <input type="text" name="name" id="name" class="w-full px-4 py-3 border border-gray-300 bg-white/70 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-300" placeholder="John Doe" required>
-                        <x-input-error :messages="$errors->get('name')" class="mt-2" />
+                        <label for="name" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap</label>
+                        <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus placeholder="Nama lengkap Anda" class="input-field py-2.5">
+                        <x-input-error :messages="$errors->get('name')" class="mt-1.5" />
                     </div>
+
                     <div>
-                        <label for="email" class="block mb-2 text-sm font-semibold text-gray-700">Email Address</label>
-                        <input type="email" name="email" id="email" class="w-full px-4 py-3 border border-gray-300 bg-white/70 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-300" placeholder="you@example.com" required>
-                        <x-input-error :messages="$errors->get('email')" class="mt-2" />
+                        <label for="email" class="block text-xs font-semibold text-slate-700 mb-1.5">Alamat Email</label>
+                        <input id="email" type="email" name="email" value="{{ old('email') }}" required placeholder="nama@email.com" class="input-field py-2.5">
+                        <x-input-error :messages="$errors->get('email')" class="mt-1.5" />
                     </div>
+
                     <div>
-                        <label for="password" class="block mb-2 text-sm font-semibold text-gray-700">Password</label>
-                        <input type="password" name="password" id="password" class="w-full px-4 py-3 border border-gray-300 bg-white/70 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-300" placeholder="••••••••" required>
-                        <x-input-error :messages="$errors->get('password')" class="mt-2" />
-                    </div>
-                    <div>
-                        <label for="password_confirmation" class="block mb-2 text-sm font-semibold text-gray-700">Confirm Password</label>
-                        <input type="password" name="password_confirmation" id="password_confirmation" class="w-full px-4 py-3 border border-gray-300 bg-white/70 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-300" placeholder="••••••••" required>
-                        <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-                    </div>
-                    <div>
-                        <label for="role" class="block mb-2 text-sm font-semibold text-gray-700">Role</label>
-                        <select id="role" name="role" class="w-full px-4 py-3 border border-gray-300 bg-white/70 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-300">
-                            <option value="buyer">Buyer</option>
-                            <option value="seller">Seller</option>
+                        <label for="role" class="block text-xs font-semibold text-slate-700 mb-1.5">Daftar Sebagai</label>
+                        <select id="role" name="role" class="input-field py-2.5" required>
+                            <option value="buyer" @selected(old('role', 'buyer') === 'buyer')>Pembeli (Buyer)</option>
+                            <option value="seller" @selected(old('role') === 'seller')>Penjual / Buka Toko (Seller)</option>
                         </select>
+                        <x-input-error :messages="$errors->get('role')" class="mt-1.5" />
                     </div>
-                    <button type="submit" class="w-full py-3 text-md font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-lg hover:from-indigo-700 hover:to-purple-700 focus:ring-4 focus:outline-none focus:ring-indigo-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition duration-300">
-                        Create Account
-                    </button>
-                    <p class="text-sm text-center text-gray-500 pt-4">
-                        Already have an account? <a href="{{ route('login') }}" class="font-semibold text-indigo-600 hover:underline">Login here</a>
+
+                    <div>
+                        <label for="password" class="block text-xs font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
+                        <input id="password" type="password" name="password" required placeholder="Minimal 8 karakter" class="input-field py-2.5">
+                        <x-input-error :messages="$errors->get('password')" class="mt-1.5" />
+                    </div>
+
+                    <div>
+                        <label for="password_confirmation" class="block text-xs font-semibold text-slate-700 mb-1.5">Konfirmasi Kata Sandi</label>
+                        <input id="password_confirmation" type="password" name="password_confirmation" required placeholder="Ulangi kata sandi" class="input-field py-2.5">
+                        <x-input-error :messages="$errors->get('password_confirmation')" class="mt-1.5" />
+                    </div>
+
+                    <button type="submit" class="btn-primary w-full py-3 mt-2">Buat Akun</button>
+
+                    <p class="text-sm text-center text-slate-500 pt-2">
+                        Sudah punya akun?
+                        <a href="{{ route('login') }}" class="font-bold text-primary hover:underline">Masuk di sini</a>
                     </p>
                 </form>
             </div>

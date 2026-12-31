@@ -2,57 +2,66 @@
 
 namespace App\Policies;
 
+use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class OrderPolicy
 {
     /**
-     * Determine whether the user can view the model.
+     * Buyer who placed the order, admin, or seller with items in the order can view it.
      */
     public function view(User $user, Order $order): bool
     {
-        return $user->id === $order->user_id;
+        if ($user->role === 'admin' || $user->id === $order->user_id) {
+            return true;
+        }
+
+        if ($user->role === 'seller' && $user->store) {
+            return $order->items()->where('store_id', $user->store->id)->exists();
+        }
+
+        return false;
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
-        return true;
+        return $user->is_active ?? true;
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
+    public function cancel(User $user, Order $order): bool
+    {
+        $status = OrderStatus::fromLegacy($order->status);
+
+        if ($user->role === 'admin') {
+            return ! in_array($status, [OrderStatus::COMPLETED, OrderStatus::CANCELLED], true);
+        }
+
+        return $user->id === $order->user_id
+            && in_array($status, [OrderStatus::PENDING_PAYMENT, OrderStatus::PAID, OrderStatus::BEING_PACKED], true);
+    }
+
+    public function confirmDelivery(User $user, Order $order): bool
+    {
+        $status = OrderStatus::fromLegacy($order->status);
+
+        return $user->id === $order->user_id && $status === OrderStatus::SHIPPED;
+    }
+
+    public function pay(User $user, Order $order): bool
+    {
+        $status = OrderStatus::fromLegacy($order->status);
+
+        return $user->id === $order->user_id && $status === OrderStatus::PENDING_PAYMENT;
+    }
+
     public function update(User $user, Order $order): bool
     {
-        return $user->id === $order->user_id;
+        return $user->role === 'admin';
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
     public function delete(User $user, Order $order): bool
     {
-        return $user->id === $order->user_id;
-    }
-
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, Order $order): bool
-    {
-        return $user->id === $order->user_id;
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, Order $order): bool
-    {
-        return $user->id === $order->user_id;
+        return $user->role === 'admin';
     }
 }

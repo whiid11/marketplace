@@ -2,8 +2,8 @@
 
 namespace App\Providers;
 
-use Elasticsearch\Client;
-use Elasticsearch\ClientBuilder;
+use Elastic\Elasticsearch\Client;
+use Elastic\Elasticsearch\ClientBuilder;
 use Illuminate\Support\ServiceProvider;
 
 class ElasticsearchServiceProvider extends ServiceProvider
@@ -13,9 +13,9 @@ class ElasticsearchServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(Client::class, function ($app) {
+        $this->app->singleton(Client::class, function () {
             return ClientBuilder::create()
-                ->setHosts(config('elasticsearch.hosts'))
+                ->setHosts(config('elasticsearch.hosts', ['http://localhost:9200']))
                 ->build();
         });
     }

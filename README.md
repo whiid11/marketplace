@@ -1,61 +1,80 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Arkana Marketplace
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Arkana Marketplace** adalah platform e-commerce multi-toko (multi-vendor marketplace) berbasis **Laravel 12**, **Tailwind CSS**, dan **Alpine.js** yang dirancang untuk menghubungkan **Pembeli (Buyer)**, **Penjual (Seller)**, dan **Administrator (Admin)** dalam satu ekosistem transaksi yang aman, cepat, dan modern.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Pembeli (Buyer) & Etalase Publik
+- **Beranda & Katalog Modern:** Banner promosi, jelajah kategori, voucher aktif (salin satu klik), produk terlaris, toko pilihan, filter multi-kriteria (kategori, rentang harga, rating minimum, stok tersedia), sorting nyata, dan pagination.
+- **Pencarian Multi-Hasil:** Pencarian produk berdasarkan nama, deskripsi, kategori, maupun nama toko dengan sorting dan pagination.
+- **Halaman Produk & Toko Publik (`/stores/{slug}`):** Detail spesifikasi, berat, stok riil, ringkasan distribusi rating (1–5 bintang), produk serupa, serta halaman profil toko resmi.
+- **Wishlist & Keranjang Persisten (Database):** Tersimpan di database (`wishlists` & `cart_items`), dikelompokkan per toko, dengan validasi stok & tracker gratis ongkir (minimal Rp 500.000).
+- **Checkout & Pembayaran:** Formulir alamat pengiriman, pilihan kurir (Reguler / Ekspres / Instan), penerapan kode voucher diskon secara real-time, pilihan pembayaran lokal (**Transfer Bank VA**, **E-Wallet QRIS**, **COD**) serta dukungan opsional **Stripe Checkout + Webhook**.
+- **Pelacakan Pesanan & Invoice:** Timeline status 5 tahap, konfirmasi pembayaran simulasi, pembatalan transaksional (mengembalikan stok otomatis), konfirmasi pesanan diterima, cetak/simpan invoice, dan **ulasan pembeli terverifikasi**.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Penjual (Seller Center)
+- **Dashboard Analitik Riil:** Total pendapatan toko, jumlah unit terjual, status toko aktual, peringatan stok menipis, dan daftar pesanan masuk terbaru.
+- **Manajemen Toko & Produk:** Pengaturan profil & logo toko (terlindungi `StorePolicy` dari IDOR), CRUD produk dengan harga aman, manajemen stok, upload gambar aman (tanpa SVG), serta status moderasi admin.
+- **Pemenuhan Pesanan (Order Fulfillment):** Kelola pesanan masuk per item toko, input nomor resi pengiriman, dan ubah status menjadi dikirim yang tersinkronisasi otomatis ke pesanan pembeli.
 
-## Learning Laravel
+### Administrator (Admin Control Panel)
+- **Dashboard Platform:** Total GMV, statistik pesanan aktif, jumlah buyer/seller/toko, antrean moderasi produk, serta distribusi produk per kategori.
+- **Moderasi Produk:** Setujui, tolak (dengan alasan penolakan), tandai sebagai produk unggulan, atau hapus produk.
+- **Manajemen Pesanan, Pengguna, Kategori & Voucher:** Ubah status pesanan & resi, kelola peran dan aktivasi akun pengguna, CRUD kategori, serta buat/nonaktifkan kode voucher promo.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Instalasi & Menjalankan Secara Lokal
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Prasyarat
+- PHP `>= 8.2` (ekstensi `pdo_sqlite` / `pdo_mysql`, `mbstring`, `gd`, `xml`, `curl`)
+- Composer `>= 2.x`
+- Node.js `>= 20.x` & npm
 
-## Laravel Sponsors
+### Langkah Setup
+```bash
+# 1. Salin environment config
+cp .env.example .env
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+# 2. Instal dependensi PHP & JavaScript
+composer install
+npm install
 
-### Premium Partners
+# 3. Generate application key & storage symlink
+php artisan key:generate
+php artisan storage:link
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+# 4. Siapkan database SQLite (atau atur DB_CONNECTION=mysql di .env)
+touch database/database.sqlite
 
-## Contributing
+# 5. Jalankan migrasi & data demo
+php artisan migrate:fresh --seed
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+# 6. Build aset frontend
+npm run build
 
-## Code of Conduct
+# 7. Jalankan server pengembangan
+php artisan serve
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Akun Demo (Setelah Seeding)
+Semua akun demo menggunakan kata sandi: `password`
 
-## Security Vulnerabilities
+| Peran | Email | Password |
+|---|---|---|
+| **Admin** | `admin@example.com` | `password` |
+| **Seller 1** (Arkana Tech Official) | `seller@example.com` | `password` |
+| **Seller 2** (Nusantara Style & Sport) | `fashion@example.com` | `password` |
+| **Buyer** | `buyer@example.com` | `password` |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+**Kode Voucher Promo Demo:** `ARKANA10` (Diskon 10%, min. Rp 100.000) & `HEMAT50K` (Potongan Rp 50.000, min. Rp 300.000).
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Menjalankan Pengujian Otomatis
+
+```bash
+php artisan test
+```

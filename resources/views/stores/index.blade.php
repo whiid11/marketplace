@@ -1,23 +1,25 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('My Store') }}
-        </h2>
-    </x-slot>
-
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 bg-white border-b border-gray-200">
-                    @if ($store)
-                        <p class="mb-4">Welcome to your store, {{ $store->name }}.</p>
-                        <a href="{{ route('seller.stores.edit', $store) }}" class="text-indigo-600 hover:text-indigo-900">Edit Store</a>
-                    @else
-                        <p class="mb-4">You don't have a store yet.</p>
-                        <a href="{{ route('seller.stores.create') }}" class="text-indigo-600 hover:text-indigo-900">Create a Store</a>
-                    @endif
+<x-app-layout title="Toko Saya">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <h1 class="text-2xl font-extrabold text-slate-900 mb-6">Toko Saya</h1>
+        <div class="card-surface p-6">
+            @if ($store)
+                <div class="flex items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">{{ $store->name }}</h2>
+                        <p class="text-sm text-slate-500">{{ $store->city ?? 'Indonesia' }}</p>
+                        @if ($store->description)
+                            <p class="text-sm text-slate-600 mt-2">{{ $store->description }}</p>
+                        @endif
+                    </div>
+                    <div class="flex gap-2 shrink-0">
+                        <a href="{{ route('stores.public', $store) }}" class="btn-outline text-xs">Lihat Publik</a>
+                        <a href="{{ route('seller.stores.edit', $store) }}" class="btn-primary text-xs">Edit Toko</a>
+                    </div>
                 </div>
-            </div>
+            @else
+                <p class="text-sm text-slate-600 mb-4">Anda belum membuat profil toko.</p>
+                <a href="{{ route('seller.stores.create') }}" class="btn-primary text-xs">Buat Toko Sekarang</a>
+            @endif
         </div>
     </div>
 </x-app-layout>

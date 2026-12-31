@@ -2,29 +2,52 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Product;
-use Elasticsearch\Client;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class SearchController extends Controller
 {
-    private $elasticsearch;
-
-    public function __construct(Client $elasticsearch)
-    {
-        $this->elasticsearch = $elasticsearch;
-    }
-
     public function search(Request $request)
     {
-        $query = $request->input('q');
+        $query = trim((string) $request->input('q', ''));
+        $sort = $request->input('sort', 'relevance');
+        $categorySlug = $request->input('category');
 
-        $product = Product::search($query)->first();
+        $productsQuery = Product::approved()
+            ->with(['store', 'categoryModel'])
+            ->withAvg('reviews', 'rating')
+            ->withCount('reviews');
 
-        if ($product) {
-            return redirect()->route('catalog.show', $product);
+        if ($query !== '') {
+            $productsQuery->where(function ($q) use ($query) {
+                $q->where('name', 'like', "%{$query}%")
+                    ->orWhere('description', 'like', "%{$query}%")
+                    ->orWhere('category', 'like', "%{$query}%")
+                    ->orWhereHas('categoryModel', fn ($cq) => $cq->where('name', 'like', "%{$query}%"))
+                    ->orWhereHas('store', fn ($sq) => $sq->where('name', 'like', "%{$query}%"));
+            });
         }
 
-        return view('search.results', ['products' => collect(), 'query' => $query]);
+        if ($categorySlug) {
+            $productsQuery->whereHas('categoryModel', fn ($q) => $q->where('slug', $categorySlug));
+        }
+
+        match ($sort) {
+            'price_asc' => $productsQuery->orderBy('price', 'asc'),
+            'price_desc' => $productsQuery->orderBy('price', 'desc'),
+            'popular' => $productsQuery->orderByDesc('sold_count'),
+            'rating' => $productsQuery->orderByDesc('reviews_avg_rating'),
+            default => $productsQuery->orderByDesc('sold_count')->latest(),
+        };
+
+        $products = $productsQuery->paginate(12)->withQueryString();
+        $categories = Category::active()->orderBy('name')->get();
+        $wishlistIds = Auth::check()
+            ? Auth::user()->wishlists()->pluck('product_id')->all()
+            : [];
+
+        return view('search.results', compact('products', 'query', 'sort', 'categories', 'categorySlug', 'wishlistIds'));
     }
 }
